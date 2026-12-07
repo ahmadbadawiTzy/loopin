@@ -64,8 +64,9 @@ void main() {
         final result =
             jsonDecode(await utf8.decoder.bind(response).join()) as Map;
         messages = result['messages'] as List<Object?>;
-        if (messages.isEmpty)
+        if (messages.isEmpty) {
           await Future<void>.delayed(const Duration(milliseconds: 200));
+        }
       }
       expect(messages, hasLength(1));
       final id = (messages.single as Map)['ID'] as String;

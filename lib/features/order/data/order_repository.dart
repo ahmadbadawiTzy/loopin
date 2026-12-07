@@ -501,20 +501,19 @@ class SupabaseOrderRepository implements OrderRepository {
         .eq('order_id', orderId)
         .order('created_at', ascending: true);
 
-    return (rows as List)
-        .map(
-          (m) => OrderTimelineEvent(
-            id: m['id'] as String,
-            actorRole: m['actor_role'] as String,
-            eventType: m['event_type'] as String,
-            title: m['title'] as String,
-            description: m['description'] as String?,
-            createdAt:
-                DateTime.tryParse(m['created_at'] as String? ?? '') ??
-                DateTime.now(),
-          ),
-        )
-        .toList();
+    return (rows as List).map((m) {
+      final map = Map<String, dynamic>.from(m as Map);
+      return OrderTimelineEvent(
+        id: map['id'] as String,
+        actorRole: map['actor_role'] as String,
+        eventType: map['event_type'] as String,
+        title: map['title'] as String,
+        description: map['description'] as String?,
+        createdAt:
+            DateTime.tryParse(map['created_at'] as String? ?? '') ??
+            DateTime.now(),
+      );
+    }).toList();
   }
 
   Future<String?> _createEvidenceSignedUrl(String path) async {
@@ -539,11 +538,12 @@ class SupabaseOrderRepository implements OrderRepository {
     final rawEvidences = (row['shipment_evidence'] as List<dynamic>? ?? []);
     final evidenceItems = <OrderShipmentEvidenceItem>[];
     for (final ev in rawEvidences) {
-      final path = ev['storage_path'] as String;
+      final evMap = Map<String, dynamic>.from(ev as Map);
+      final path = evMap['storage_path'] as String;
       final signed = await _createEvidenceSignedUrl(path);
       evidenceItems.add(
         OrderShipmentEvidenceItem(
-          evidenceType: ev['evidence_type'] as String,
+          evidenceType: evMap['evidence_type'] as String,
           storagePath: path,
           signedUrl: signed,
         ),

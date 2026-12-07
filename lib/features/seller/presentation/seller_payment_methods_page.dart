@@ -88,7 +88,7 @@ class SellerPaymentMethodsPage extends ConsumerWidget {
                   88,
                 ),
                 itemCount: methods.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final m = methods[index];
                   return Container(

@@ -69,7 +69,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Future<void> _handleAddToCart(Product product) async {
     final authUser = ref.read(authStateProvider).asData?.value;
     if (authUser == null) {
-      context.push(AppRoutes.login);
+      await context.push(AppRoutes.login);
       return;
     }
     final profile = ref.read(currentUserProfileProvider).asData?.value;
@@ -114,7 +114,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Future<void> _handleInAppChat(Product product) async {
     final authUser = ref.read(authStateProvider).asData?.value;
     if (authUser == null) {
-      context.push(AppRoutes.login);
+      await context.push(AppRoutes.login);
       return;
     }
     final profile = ref.read(currentUserProfileProvider).asData?.value;
@@ -138,7 +138,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             buyerId: authUser.uid,
             sellerId: product.sellerId,
           );
-      if (mounted) context.push('/chat/$convId');
+      if (mounted) await context.push('/chat/$convId');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

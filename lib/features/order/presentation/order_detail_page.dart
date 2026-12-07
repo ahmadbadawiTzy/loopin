@@ -562,7 +562,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
                                 .read(orderRepositoryProvider)
                                 .getPaymentByOrderId(order.id);
                             if (pay != null && context.mounted) {
-                              context.push(
+                              await context.push(
                                 '/payment/${pay['external_reference']}',
                               );
                             } else if (context.mounted) {

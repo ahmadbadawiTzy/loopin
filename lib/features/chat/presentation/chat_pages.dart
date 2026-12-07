@@ -59,6 +59,7 @@ class ChatListPage extends ConsumerWidget {
                               ? CachedNetworkImage(
                                   imageUrl: c.productImageUrl!,
                                   fit: BoxFit.cover,
+                                  memCacheWidth: 192,
                                 )
                               : Container(
                                   color: AppColors.borderLight,

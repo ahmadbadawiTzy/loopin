@@ -8,9 +8,12 @@ class LoopinLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = (width * dpr).round().clamp(1, 2048);
     return Image.asset(
       'assets/branding/loopin_logo.png',
       width: width,
+      cacheWidth: cacheWidth,
       fit: BoxFit.contain,
       semanticLabel: 'Loopin',
       excludeFromSemantics: decorative,

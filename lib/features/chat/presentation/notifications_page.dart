@@ -116,10 +116,10 @@ class NotificationsPage extends ConsumerWidget {
                         if (!context.mounted) return;
                         if (n.referenceType == 'order' &&
                             n.referenceId != null) {
-                          context.push('/orders/${n.referenceId}');
+                          await context.push('/orders/${n.referenceId}');
                         } else if (n.referenceType == 'conversation' &&
                             n.referenceId != null) {
-                          context.push('/chat/${n.referenceId}');
+                          await context.push('/chat/${n.referenceId}');
                         }
                       },
                     ),

@@ -156,6 +156,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                                               ? CachedNetworkImage(
                                                   imageUrl: p.primaryImageUrl!,
                                                   fit: BoxFit.cover,
+                                                  memCacheWidth: 192,
                                                 )
                                               : Container(
                                                   color: AppColors.borderLight,

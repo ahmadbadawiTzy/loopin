@@ -5,7 +5,10 @@ import '../logging/app_logger.dart';
 class VisitHistory {
   const VisitHistory._();
 
-  static const onboardingEnabled = bool.fromEnvironment('LOOPIN_ONBOARDING');
+  static const onboardingEnabled = bool.fromEnvironment(
+    'LOOPIN_ONBOARDING',
+    defaultValue: true,
+  );
 
   static const _key = 'loopin.has_visited';
 

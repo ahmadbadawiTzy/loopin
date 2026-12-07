@@ -319,14 +319,10 @@ class SupabaseAdminRepository implements AdminRepository {
           .select()
           .order('created_at', ascending: false)
           .limit(100);
-      return (rows as List)
-          .map(
-            (m) => Order.fromMap(
-              m['id'] as String,
-              Map<String, dynamic>.from(m as Map),
-            ),
-          )
-          .toList();
+      return (rows as List).map((m) {
+        final map = Map<String, dynamic>.from(m as Map);
+        return Order.fromMap(map['id'] as String, map);
+      }).toList();
     } catch (e, st) {
       AppLogger.error(
         'Error fetching orders in SupabaseAdminRepository',

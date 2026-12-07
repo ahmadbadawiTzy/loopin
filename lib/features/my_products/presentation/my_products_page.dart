@@ -350,6 +350,7 @@ class MyProductsPage extends ConsumerWidget {
                                         ? CachedNetworkImage(
                                             imageUrl: imageUrl,
                                             fit: BoxFit.cover,
+                                            memCacheWidth: 256,
                                             placeholder: (_, _) => const Center(
                                               child: SizedBox(
                                                 width: 16,
