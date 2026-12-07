@@ -1,0 +1,90 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam packageBorderColor #94A3B8
+skinparam actorBorderColor #2563EB
+skinparam usecaseBorderColor #2563EB
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam arrowColor #475569
+
+left to right direction
+
+actor "Guest / Pengunjung" as Guest
+actor "Pengguna Terdaftar\n(Buyer / Seller)" as User
+actor "Administrator\n(Role Admin)" as Admin
+
+Guest <|-- User
+User <|-- Admin : Generalization (Role Level)
+
+rectangle "Sistem Marketplace Loopin" {
+    package "Katalog & Penjelajahan" {
+        usecase "UC01: Jelajah Produk & Filter" as UC01
+        usecase "UC02: Cari Produk via Keyword" as UC02
+        usecase "UC03: Lihat Detail Produk" as UC03
+    }
+
+    package "Autentikasi & Akun" {
+        usecase "UC04: Registrasi Akun" as UC04
+        usecase "UC05: Masuk (Email & Password)" as UC05
+        usecase "UC06: Masuk via Google OAuth" as UC06
+        usecase "UC07: Kelola Profil & Domisili" as UC07
+        usecase "UC08: Simpan Kontak WhatsApp" as UC08
+    }
+
+    package "Jual Pakaian Preloved" {
+        usecase "UC09: Pasang Iklan Produk" as UC09
+        usecase "UC10: Kompres & Upload Foto" as UC10
+        usecase "UC11: Kelola Produk Saya" as UC11
+        usecase "UC12: Tandai Baju Terjual" as UC12
+    }
+
+    package "Transaksi & Hubungi" {
+        usecase "UC13: Buat Pesanan (Direct Agreement)" as UC13
+        usecase "UC14: Konfirmasi Pesanan Penjual" as UC14
+        usecase "UC15: Batalkan Pesanan" as UC15
+        usecase "UC16: Hubungi CS Admin via WhatsApp" as UC16
+    }
+
+    package "Moderasi & Administrasi" {
+        usecase "UC17: Moderasi Produk (Setujui/Tolak)" as UC17
+        usecase "UC18: Kelola Kategori Pakaian" as UC18
+        usecase "UC19: Kelola Status Pengguna" as UC19
+        usecase "UC20: Tangani Laporan Pengaduan" as UC20
+        usecase "UC21: Pantau Log Audit Admin" as UC21
+    }
+}
+
+' Relasi Guest
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest --> UC04
+Guest --> UC05
+Guest --> UC06
+
+' Relasi User
+User --> UC07
+User --> UC08
+User --> UC09
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC14
+User --> UC15
+User --> UC16
+
+' Includes & Extends
+UC09 .> UC10 : <<include>>
+UC13 .> UC16 : <<extend>>
+
+' Relasi Admin
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+
+@enduml

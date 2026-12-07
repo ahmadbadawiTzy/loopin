@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam nodeBorderColor #2563EB
+skinparam nodeBackgroundColor #F8FAFC
+skinparam arrowColor #475569
+
+title Deployment Diagram: Topologi Fisik & Runtime Loopin
+
+node "Perangkat Pengguna (Android Device / Emulator)" as ClientDevice {
+    node "Android 8.0+ OS Environment" {
+        artifact "Loopin APK (app-debug.apk / release)" as APK {
+            component "Flutter Engine & Dart AOT Runtime" as FlutterRuntime
+            component "Loopin Application Code (Compiled)" as AppBinary
+        }
+        component "Google Play Services Runtime" as PlayServices
+    }
+}
+
+node "Supabase Managed Cloud Infrastructure\n(AWS / Supabase Edge Network)" as SupabaseCloud {
+    node "API Gateway & Edge Layer" {
+        component "PostgREST Engine (Port 443 HTTPS)" as PostgrestNode
+        component "GoTrue Auth Service (Port 443 HTTPS)" as GoTrueNode
+        component "Storage API (S3 API Port 443 HTTPS)" as StorageNode
+    }
+
+    node "PostgreSQL Database Cluster (Dedicated Node)" {
+        database "PostgreSQL 15+ Database Engine" as PostgresCluster {
+            frame "Row Level Security (RLS) Filter" as RLSFilter
+            storage "Database Storage (SSD NVMe)\nTables: profiles, products, orders, etc." as StorageEngine
+        }
+    }
+
+    node "Object Storage Cluster" {
+        storage "Encrypted Object Buckets\n('avatars', 'product_images')" as S3Buckets
+    }
+}
+
+node "Google Cloud Identity Platform" as GoogleCloud {
+    component "Google OAuth 2.0 Token Authority" as GoogleOAuth
+}
+
+' Jaringan & Protokol
+AppBinary -- PostgrestNode : HTTPS / REST JSON (TLS 1.3)
+AppBinary -- GoTrueNode : HTTPS / JWT Bearer
+AppBinary -- StorageNode : HTTPS Multi-part Form Data
+AppBinary ..> PlayServices : Android IPC / AIDL
+PlayServices -- GoogleOAuth : HTTPS OAuth Exchange
+PostgrestNode --> RLSFilter : Internal TCP Connection
+RLSFilter --> StorageEngine
+StorageNode --> S3Buckets
+
+@enduml

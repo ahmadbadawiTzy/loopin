@@ -1,0 +1,73 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam objectBorderColor #2563EB
+skinparam objectBackgroundColor #EFF6FF
+skinparam arrowColor #475569
+
+title Object Diagram: Contoh Instansiasi Objek Transaksi Baju Preloved
+
+object "p1 : Product" as p1 {
+    id = "prod-denim-01"
+    sellerId = "usr-budi-456"
+    sellerName = "Budi Santoso"
+    categoryId = "cat-jaket-01"
+    categoryName = "Jaket & Outer"
+    title = "Jaket Denim Vintage Levi's"
+    price = 150000
+    size = "L"
+    condition = "like_new"
+    status = "sold"
+    moderationStatus = "approved"
+}
+
+object "img1 : ProductImage" as img1 {
+    storagePath = "product_images/usr-budi-456/prod-denim-01/1.jpg"
+    downloadUrl = "https://...supabase.co/storage/v1/object/public/product_images/1.jpg"
+    sortOrder = 0
+}
+
+object "buyer : UserProfile" as buyer {
+    uid = "usr-ahmad-123"
+    fullName = "Ahmad Badawi"
+    email = "ahmad@loopin.com"
+    city = "Bekasi"
+    role = "user"
+    accountStatus = "active"
+}
+
+object "seller : UserProfile" as seller {
+    uid = "usr-budi-456"
+    fullName = "Budi Santoso"
+    email = "budi@loopin.com"
+    city = "Jakarta Selatan"
+    role = "user"
+    accountStatus = "active"
+}
+
+object "sellerContact : SellerContact" as contact {
+    uid = "usr-budi-456"
+    whatsappNumber = "6281234567890"
+}
+
+object "order1 : Order" as order1 {
+    id = "ord-uuid-999"
+    orderNumber = "LP-20261030-8841"
+    productId = "prod-denim-01"
+    buyerId = "usr-ahmad-123"
+    sellerId = "usr-budi-456"
+    agreedPrice = 150000
+    notes = "Tolong packing rapi ya kak"
+    status = "confirmed"
+}
+
+p1 *-- img1
+seller -- contact
+order1 --> p1 : references product
+order1 --> buyer : buyer
+order1 --> seller : seller
+
+@enduml

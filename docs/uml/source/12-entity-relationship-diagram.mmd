@@ -1,0 +1,114 @@
+erDiagram
+    PROFILES ||--o{ PRODUCTS : "menjual"
+    PROFILES ||--o{ ORDERS : "membeli (buyer_id)"
+    PROFILES ||--o{ ORDERS : "menerima (seller_id)"
+    PROFILES ||--o| SELLER_CONTACTS : "memiliki nomor privat"
+    PROFILES ||--o{ REPORTS : "melaporkan (reporter_id)"
+    PROFILES ||--o{ ADMIN_LOGS : "mencatat audit (admin_id)"
+    CATEGORIES ||--o{ PRODUCTS : "mengelompokkan"
+    PRODUCTS ||--o{ PRODUCT_IMAGES : "memiliki"
+    PRODUCTS ||--o{ ORDERS : "dipesan dalam"
+    PRODUCTS ||--o{ REPORTS : "menjadi target (product_id)"
+
+    PROFILES {
+        uuid id PK
+        string full_name
+        string email
+        string city
+        string avatar_url
+        string role "user | admin"
+        string account_status "active | suspended"
+        string status_reason
+        uuid status_changed_by
+        timestamp status_changed_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SELLER_CONTACTS {
+        uuid id PK,FK "Referensi ke profiles.id"
+        string whatsapp_number "Format E.164 (62...)"
+        timestamp updated_at
+    }
+
+    CATEGORIES {
+        string id PK
+        string name
+        string slug UK
+        int sort_order
+        bool is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRODUCTS {
+        string id PK
+        uuid seller_id FK "Referensi ke profiles.id"
+        string category_id FK "Referensi ke categories.id"
+        string title
+        text description
+        bigint price
+        string size
+        string size_notes
+        string condition
+        string condition_notes
+        string status "available | sold | archived"
+        string moderation_status "pending | approved | rejected"
+        string moderation_reason
+        uuid moderated_by FK
+        timestamp moderated_at
+        timestamp sold_at
+        string_array search_keywords
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRODUCT_IMAGES {
+        bigint id PK
+        string product_id FK "Referensi ke products.id"
+        string storage_path
+        string download_url
+        int sort_order
+        timestamp created_at
+    }
+
+    ORDERS {
+        string id PK
+        string order_number UK "Format LP-YYYYMMDD-XXXX"
+        string product_id FK "Referensi ke products.id"
+        uuid buyer_id FK "Referensi ke profiles.id"
+        uuid seller_id FK "Referensi ke profiles.id"
+        bigint agreed_price
+        string status "pending | confirmed | rejected | completed | cancelled"
+        text notes
+        string rejection_reason
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    REPORTS {
+        string id PK
+        uuid reporter_id FK "Referensi ke profiles.id"
+        string target_type "product | user"
+        string product_id FK
+        uuid reported_user_id FK
+        string target_label
+        string reason
+        text description
+        string status "pending | reviewed | resolved | dismissed"
+        uuid handled_by FK
+        timestamp handled_at
+        text resolution_note
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ADMIN_LOGS {
+        string id PK
+        uuid admin_id FK "Referensi ke profiles.id"
+        string action
+        string target_type
+        string target_id
+        jsonb details
+        timestamp created_at
+    }

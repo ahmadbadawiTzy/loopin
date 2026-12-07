@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@BINARY_NAME@
+Exec=@BINARY_NAME@
+Icon=@APPLICATION_ID@
+Terminal=false
+StartupWMClass=@APPLICATION_ID@

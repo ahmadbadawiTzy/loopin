@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam activityBorderColor #16A34A
+skinparam activityBackgroundColor #F0FDF4
+skinparam activityDiamondBorderColor #D97706
+skinparam activityDiamondBackgroundColor #FEF3C7
+skinparam arrowColor #475569
+
+title Activity Diagram: Transaksi Pembuatan Pesanan In-App (Direct Agreement)
+
+start
+
+:Pembeli membuka ProductDetailPage;
+:Tekan tombol "Beli Sekarang";
+
+:Validasi ID Pembeli vs ID Penjual;
+if (Pembeli == Penjual?) then (Ya)
+    :Tampilkan peringatan "Tidak dapat membeli produk sendiri";
+    stop
+else (Bukan Penjual)
+    :Munculkan OrderConfirmationSheet;
+    :Pembeli memasukkan catatan pesanan;
+    :Tekan tombol "Konfirmasi Pesanan";
+endif
+
+:Validasi sesi login aktif;
+if (User login?) then (Ya)
+    :Generate nomor unik pesanan 'LP-YYYYMMDD-XXXX';
+    :Insert pesanan ke tabel 'orders' di Supabase;
+    if (Database insert berhasil?) then (Ya)
+        :Invalidate state pesanan pembeli;
+        :Tampilkan dialog sukses dengan nomor pesanan;
+        if (Ingin menghubungi Admin CS?) then (Ya)
+            :Buka URL wa.me resmi Admin dengan prefilled template;
+        else (Tidak)
+            :Alihkan ke halaman 'Pesanan Saya';
+        endif
+        stop
+    else (Gagal)
+        :Tangani ServerException;
+        :Tampilkan pesan kesalahan;
+        stop
+    endif
+else (Belum Login)
+    :Alihkan ke rute login '/login';
+    stop
+endif
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam sequenceLifeLineBorderColor #2563EB
+skinparam sequenceParticipantBorderColor #2563EB
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceArrowColor #475569
+
+title Sequence Diagram: Alur Autentikasi Google Sign-In
+
+actor "Pengguna" as User
+participant "LoginPage (UI)" as UI
+participant "AuthNotifier (Riverpod)" as Notifier
+participant "SupabaseAuthRepository" as Repo
+participant "GoogleSignIn SDK" as Google
+participant "Supabase Auth Cloud" as SupaAuth
+participant "PostgreSQL 'profiles'" as DB
+
+User -> UI : Tap "Masuk dengan Google"
+activate UI
+UI -> Notifier : signInWithGoogle()
+activate Notifier
+Notifier -> Repo : signInWithGoogle()
+activate Repo
+
+Repo -> Google : signIn()
+activate Google
+Google --> Repo : GoogleSignInAccount
+deactivate Google
+
+Repo -> Google : account.authentication
+activate Google
+Google --> Repo : idToken & accessToken
+deactivate Google
+
+Repo -> SupaAuth : signInWithIdToken(provider: google, idToken)
+activate SupaAuth
+SupaAuth --> Repo : AuthResponse (Session, Supabase User)
+deactivate SupaAuth
+
+Repo -> DB : SELECT * FROM profiles WHERE id = user.id
+activate DB
+DB --> Repo : Row data (role, account_status)
+deactivate DB
+
+Repo --> Notifier : AppAuthUser (profile)
+deactivate Repo
+
+Notifier -> Notifier : state = AsyncData(user)
+Notifier --> UI : Selesai
+deactivate Notifier
+
+UI -> User : Navigasi otomatis via GoRouter ke Home / Admin
+deactivate UI
+
+@enduml
