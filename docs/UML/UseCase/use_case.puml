@@ -1,0 +1,55 @@
+@startuml
+!include ../style.iuml
+title Loopin · Use case marketplace dan administrasi
+caption Customer dan Seller adalah peran bisnis akun user. Admin aktif bekerja melalui area administrasi.
+top to bottom direction
+actor Customer as C
+actor Seller as S
+actor Admin as A
+C -[hidden]right-> S
+S -[hidden]right-> A
+rectangle "Loopin" {
+  usecase "Jelajahi katalog dan\nsimpan favorit" as C1
+  usecase "Kelola keranjang, checkout,\ndan ajukan bukti bayar" as C2
+  usecase "Konfirmasi penerimaan\natau ajukan sengketa" as C3
+  usecase "Laporkan produk/pengguna\natau blokir penjual lokal" as C4
+  usecase "Masuk ke aplikasi" as L
+  usecase "Chat per produk dan\nbaca notifikasi" as CS
+  usecase "Kelola profil" as P
+  usecase "Kelola listing dan\nmetode pembayaran" as S1
+  usecase "Verifikasi pembayaran dan\nkelola pesanan masuk" as S2
+  usecase "Catat pengiriman dan\nbukti refund manual" as S3
+  usecase "Pantau dashboard\ndan pesanan" as A1
+  usecase "Moderasi listing dan akun,\nkelola kategori serta laporan" as A2
+  usecase "Putuskan sengketa" as A3
+  C1 -[hidden]down-> C2
+  C2 -[hidden]down-> C3
+  C3 -[hidden]down-> C4
+  L -[hidden]down-> CS
+  CS -[hidden]down-> P
+  S1 -[hidden]down-> S2
+  S2 -[hidden]down-> S3
+  A1 -[hidden]down-> A2
+  A2 -[hidden]down-> A3
+  C1 -[hidden]right-> L
+  L -[hidden]right-> S1
+  S1 -[hidden]right-> A1
+}
+C -- C1
+C -- C2
+C -- C3
+C -- C4
+C -- L
+C -- CS
+C -- P
+S -- L
+S -- CS
+S -- P
+S -- S1
+S -- S2
+S -- S3
+A -- L
+A -- A1
+A -- A2
+A -- A3
+@enduml

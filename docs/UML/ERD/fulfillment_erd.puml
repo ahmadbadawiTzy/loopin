@@ -1,0 +1,71 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Pengiriman dan penyelesaian pesanan
+caption Crow’s foot · Shipment, konfirmasi penerimaan, dan sengketa masing-masing memiliki order_id unik.
+
+entity "shipments" as shipments {
+  PK  id : uuid
+  FK/UQ  order_id : uuid
+  courier : text
+  tracking_number : text ?
+  status : text
+}
+
+entity "shipment_evidence" as shipment_evidence {
+  PK  id : uuid
+  FK  shipment_id : uuid
+  evidence_type : text
+  storage_path : text
+  FK  uploaded_by : uuid ?
+}
+
+entity "delivery_confirmations" as delivery_confirmations {
+  PK  id : uuid
+  FK/UQ  order_id : uuid
+  FK  confirmed_by : uuid ?
+  confirmed_at : timestamptz
+}
+
+entity "order_timeline" as order_timeline {
+  PK  id : uuid
+  FK  order_id : uuid
+  FK  actor_id : uuid ?
+  actor_role : text
+  event_type : text
+  title : text
+}
+
+entity "order_disputes" as order_disputes {
+  PK  id : uuid
+  FK/UQ  order_id : uuid
+  FK  buyer_id : uuid ?
+  FK  seller_id : uuid ?
+  category : text
+  evidence_paths : jsonb
+  status : text
+  FK  resolved_by : uuid ?
+  manual_refund_status : text
+  FK  manual_refund_confirmed_by : uuid ?
+}
+
+entity "public.orders" as orders <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.profiles" as profiles <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+orders ||--o| delivery_confirmations : order_id
+orders ||--o| order_disputes : order_id
+orders ||--o{ order_timeline : order_id
+orders ||--o| shipments : order_id
+profiles |o--o{ delivery_confirmations : confirmed_by
+profiles |o--o{ order_disputes : buyer_id / manual_refund_confirmed_by / resolved_by / seller_id
+profiles |o--o{ order_timeline : actor_id
+profiles |o--o{ shipment_evidence : uploaded_by
+shipments ||--o{ shipment_evidence : shipment_id
+@enduml

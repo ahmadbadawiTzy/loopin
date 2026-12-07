@@ -1,0 +1,42 @@
+@startuml
+!include ../style.iuml
+title Loopin · Checkout produk
+caption Satu checkout group memuat satu pesanan per produk unik. Pembayaran diproses manual per pesanan.
+hide footbox
+actor Customer as C
+participant "CheckoutPage" as UI
+participant "SupabaseOrderRepository" as R
+database "PostgreSQL · RPC" as DB
+participant "PaymentPage" as P
+
+C -> UI : Buka dari detail produk atau keranjang
+C -> UI : Isi penerima, telepon, alamat, kurir
+UI -> R : checkoutItems(produk, alamat, idempotency key)
+R -> DB : checkout_cart_or_items(...)
+alt Kunci dan daftar produk cocok dengan checkout sebelumnya
+  DB --> R : Kembalikan checkout group yang sama
+else Checkout baru
+  DB -> DB : Periksa akun dan input; kunci baris produk
+  alt Produk valid, tersedia, dan penjual aktif
+    loop Untuk setiap produk unik
+      DB -> DB : Set produk sold dan stok 0
+      DB -> DB : Simpan order waiting_payment, item,\npayment pending, dan timeline
+      DB -> DB : Snapshot metode aktif pertama jika ada
+    end
+    DB -> DB : Hapus item terkait dari cart pembeli
+    DB --> R : Group ID, referensi pembayaran, total, tenggat
+  else Validasi gagal
+    DB --> R : Galat; perubahan transaksi dibatalkan
+  end
+end
+alt Berhasil
+  R --> UI : CheckoutResult
+  UI -> P : /payment/:ref
+  P -> R : Ambil pembayaran dan, bila ada, isi grup
+  R -> DB : Baca payments dan data pesanan
+  DB --> R : Data pembayaran per pesanan
+  R --> P : Tampilkan instruksi pembayaran
+else Gagal
+  R --> UI : Tampilkan pesan gagal checkout
+end
+@enduml

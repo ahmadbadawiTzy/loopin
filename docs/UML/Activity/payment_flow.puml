@@ -1,0 +1,38 @@
+@startuml
+!include ../style.iuml
+title Loopin · Aktivitas verifikasi pembayaran
+caption Penolakan menyimpan riwayat bukti. Pembeli dapat mengirim bukti baru jika syarat RPC masih terpenuhi.
+|Customer|
+start
+:Buka pesanan waiting_payment;
+:Pilih metode aktif penjual;
+:Transfer ke tujuan yang ditampilkan;
+:Unggah foto bukti dan isi rincian bayar;
+|PostgreSQL|
+:Validasi pemilik, status, tenggat,\ndan objek bukti yang diunggah;
+if (Pengajuan valid?) then (ya)
+  :Simpan bukti dengan status submitted;
+  :Set payment proof_submitted dan\norder waiting_confirmation;
+  :Kirim notifikasi dalam aplikasi ke Seller;
+else (tidak)
+  |Customer|
+  :Tampilkan alasan gagal;
+  stop
+endif
+|Seller|
+:Buka Pesanan Masuk / antrean verifikasi;
+:Periksa nominal dan bukti di signed URL;
+if (Setujui pembayaran?) then (ya)
+  |PostgreSQL|
+  :Tetapkan bukti dan payment verified;
+  :Ubah order ke processing;
+else (tolak)
+  |Seller|
+  :Isi alasan penolakan;
+  |PostgreSQL|
+  :Tetapkan bukti dan payment rejected;
+  :Kembalikan order ke waiting_payment;
+endif
+:Tulis timeline dan notifikasi untuk pembeli;
+stop
+@enduml

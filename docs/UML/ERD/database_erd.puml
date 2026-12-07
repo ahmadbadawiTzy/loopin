@@ -1,0 +1,96 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Katalog, keranjang, dan checkout
+caption Crow’s foot · Sisi induk menunjukkan kewajiban FK. Pesanan dalam satu checkout berbagi checkout_group_id.
+
+entity "categories" as categories {
+  PK  id : text
+  name : text
+  is_active : bool
+  slug : text ?
+}
+
+entity "products" as products {
+  PK  id : uuid
+  FK  seller_id : uuid
+  title : text
+  FK  category_id : text
+  price : int8
+  status : text
+  moderation_status : text
+  FK  moderated_by : uuid ?
+  stock_quantity : int4
+}
+
+entity "product_images" as product_images {
+  PK  id : uuid
+  FK  product_id : uuid
+  storage_path : text
+  download_url : text
+  sort_order : int4
+}
+
+entity "carts" as carts {
+  PK  id : uuid
+  FK/UQ  user_id : uuid
+}
+
+entity "cart_items" as cart_items {
+  PK  id : uuid
+  FK  cart_id : uuid
+  FK  product_id : uuid
+  UQ (cart_id, product_id)
+}
+
+entity "orders" as orders {
+  PK  id : uuid
+  UQ  order_number : text
+  FK  product_id : uuid ?
+  FK  buyer_id : uuid ?
+  FK  seller_id : uuid ?
+  total_amount : int4
+  status : text
+  checkout_group_id : uuid ?
+  payment_expires_at : timestamptz ?
+  FK  payment_method_id : uuid ?
+}
+
+entity "order_items" as order_items {
+  PK  id : uuid
+  FK  order_id : uuid
+  FK  product_id : uuid ?
+  product_title : text
+  product_price : int4
+  quantity : int4
+  subtotal : int4
+}
+
+entity "auth.users" as auth_users <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.profiles" as profiles <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.seller_payment_methods" as seller_payment_methods <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+auth_users ||--o{ products : seller_id
+auth_users |o--o{ products : moderated_by
+carts ||--o{ cart_items : cart_id
+categories ||--o{ products : category_id
+orders ||--o{ order_items : order_id
+products ||--o{ cart_items : product_id
+products |o--o{ order_items : product_id
+products |o--o{ orders : product_id
+products ||--o{ product_images : product_id
+profiles ||--o| carts : user_id
+profiles |o--o{ orders : buyer_id / seller_id
+profiles ||--o{ products : seller_id
+seller_payment_methods |o--o{ orders : payment_method_id
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Metode pembayaran dan bukti
+caption Crow’s foot · Checkout saat ini membuat satu payment per order. FK payments.order_id tidak unik.
+
+entity "seller_payment_methods" as seller_payment_methods {
+  PK  id : uuid
+  FK  seller_id : uuid
+  method_type : text
+  method_name : text
+  qris_image_path : text ?
+  is_active : bool
+}
+
+entity "payments" as payments {
+  PK  id : uuid
+  FK  order_id : uuid ?
+  checkout_group_id : uuid
+  FK  buyer_id : uuid
+  provider : text
+  UQ  external_reference : text ?
+  UQ  idempotency_key : text ?
+  amount : int4
+  status : text
+  expires_at : timestamptz
+  FK  seller_id : uuid ?
+  FK  payment_method_id : uuid ?
+  FK  verified_by : uuid ?
+}
+
+entity "payment_proofs" as payment_proofs {
+  PK  id : uuid
+  FK  payment_id : uuid
+  FK  order_id : uuid
+  FK  buyer_id : uuid ?
+  FK  seller_id : uuid ?
+  proof_image_path : text
+  paid_amount : int4
+  paid_at : timestamptz
+  status : text
+  FK  verified_by : uuid ?
+}
+
+entity "public.orders" as orders <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.profiles" as profiles <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+orders ||--o{ payment_proofs : order_id
+orders |o--o{ payments : order_id
+payments ||--o{ payment_proofs : payment_id
+profiles |o--o{ payment_proofs : buyer_id / seller_id / verified_by
+profiles ||--o{ payments : buyer_id
+profiles |o--o{ payments : seller_id / verified_by
+profiles ||--o{ seller_payment_methods : seller_id
+seller_payment_methods |o--o{ payments : payment_method_id
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Akun, profil penjual, dan favorit
+caption Crow’s foot · Wishlist memiliki PK komposit. account_deletion_requests.user_id unik dan tidak memiliki FK.
+
+entity "auth.users" as auth_users {
+  PK  id : uuid
+}
+
+entity "profiles" as profiles {
+  PK/FK  id : uuid
+  full_name : text
+  role : text
+  account_status : text
+  FK  status_changed_by : uuid ?
+}
+
+entity "seller_contacts" as seller_contacts {
+  PK/FK  id : uuid
+  whatsapp_number : text
+}
+
+entity "seller_profiles" as seller_profiles {
+  PK/FK  id : uuid
+  store_name : text
+  is_active : bool
+}
+
+entity "wishlist_items" as wishlist_items {
+  PK/FK  user_id : uuid
+  PK/FK  product_id : uuid
+  created_at : timestamptz
+}
+
+entity "account_deletion_requests" as account_deletion_requests {
+  PK  id : uuid
+  UQ  user_id : uuid
+  status : text
+  step : text
+  retry_count : int4
+}
+
+entity "public.products" as products <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+auth_users ||--o| profiles : id
+auth_users |o--o{ profiles : status_changed_by
+auth_users ||--o| seller_contacts : id
+auth_users ||--o{ wishlist_items : user_id
+products ||--o{ wishlist_items : product_id
+profiles ||--o| seller_profiles : id
+@enduml

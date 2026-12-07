@@ -1,0 +1,60 @@
+@startuml
+!include ../style.iuml
+title Loopin · Komponen Flutter dan Supabase
+caption Panah putus-putus menunjukkan dependensi. Beberapa repository memakai lebih dari satu layanan melalui SDK Supabase.
+rectangle "Flutter · Loopin" {
+  component "Navigasi dan sesi\nGoRouter · MainShell · AdminShell" as router
+  package "Feature modules · UI dan state Riverpod" {
+    component "Auth · Profile · Onboarding\nSplash · Legal" as identity
+    component "Catalog · Wishlist · Cart\nProduct · My Products" as catalog
+    component "Order · Seller" as commerce
+    component "Chat · Notifications" as comm
+    component "Report · Admin" as governance
+  }
+  package "Akses data" {
+    component "AuthRepository dan\nProfileRepository" as ar
+    component "Repository katalog, produk,\nfavorit, dan keranjang" as cr
+    component "OrderRepository\ndan SellerRepository" as orp
+    component "ChatAndNotificationRepository" as chr
+    component "ReportRepository\ndan AdminRepository" as adr
+    component "Penyimpanan lokal\nSharedPreferences" as prefs
+  }
+  component "SupabaseConfig\nsupabase_flutter" as sdk
+}
+rectangle "Supabase" {
+  component "Auth" as auth
+  component "Data API · PostgREST" as api
+  component "Database · PostgreSQL\nRLS · RPC · trigger" as db
+  component "Storage" as storage
+  component "Realtime" as rt
+  component "Edge Function\ndelete-account" as edge
+}
+router ..> identity
+router ..> catalog
+router ..> commerce
+router ..> comm
+router ..> governance
+identity ..> ar
+catalog ..> cr
+commerce ..> orp
+comm ..> chr
+governance ..> adr
+identity ..> prefs : onboarding
+catalog ..> prefs : riwayat dilihat
+governance ..> prefs : blokir penjual
+ar ..> sdk
+cr ..> sdk
+orp ..> sdk
+chr ..> sdk
+adr ..> sdk
+sdk ..> auth : sesi dan identitas
+sdk ..> api : query / RPC
+sdk ..> storage : upload / URL
+sdk ..> rt : langganan perubahan
+sdk ..> edge : hapus akun
+api ..> db
+rt ..> db : publication
+edge ..> db : cleanup
+edge ..> auth : hapus pengguna
+edge ..> storage : hapus objek
+@enduml

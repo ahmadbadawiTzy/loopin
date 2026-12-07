@@ -1,0 +1,36 @@
+@startuml
+!include ../style.iuml
+title Loopin · Aktivitas administrasi
+caption Admin aktif mengakses dashboard, melakukan moderasi, dan memutuskan sengketa. Aksi perubahan yang berhasil tercatat.
+start
+:Masuk ke Loopin;
+if (Profil Admin aktif?) then (ya)
+  :Buka AdminShell dan dashboard;
+else (tidak)
+  :Batasi akses rute /admin;
+  stop
+endif
+if (Hanya meninjau pesanan?) then (ya)
+  :Buka daftar atau detail pesanan;
+  stop
+else (perubahan)
+endif
+if (Memutuskan sengketa?) then (ya)
+  :Tinjau bukti dan pilih keputusan;
+  :RPC admin_resolve_dispute()\nmemeriksa Admin dan status sengketa;
+  if (Keputusan membatalkan transaksi?) then (ya)
+    :Set order cancelled dan sesuaikan stok;
+    if (Pembayaran sudah tercatat?) then (ya)
+      :Set manual_refund_status = pending;
+    endif
+  else (selesaikan)
+    :Set order completed;
+  endif
+  :Tulis timeline;
+else (moderasi / pengelolaan)
+  :Pilih produk, pengguna,\nkategori, atau laporan;
+  :RPC loopin_admin_action()\nmemeriksa Admin dan aksi yang dipilih;
+endif
+:Simpan perubahan dan admin_logs\nketika aksi lolos validasi;
+stop
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+!include ../style.iuml
+title Loopin · Pengajuan dan verifikasi pembayaran
+caption Transfer dilakukan pembeli di luar Loopin. Seller terkait memutuskan hasil verifikasi bukti.
+hide footbox
+actor Customer as C
+participant "PaymentPage" as UI
+participant "SupabaseOrderRepository" as R
+collections "Storage privat" as ST
+database "PostgreSQL · RPC" as DB
+participant "Halaman verifikasi" as SV
+actor Seller as S
+
+C -> UI : Pilih metode aktif milik penjual
+UI -> R : selectPaymentMethod()
+R -> DB : buyer_select_payment_method(...)
+DB --> R : Simpan metode dan snapshot
+C -> C : Transfer melalui layanan pembayaran eksternal
+C -> UI : Pilih foto, isi nominal dan waktu bayar
+UI -> R : uploadPaymentProofFile()
+R -> ST : Upload ke payment-proofs
+ST --> R : Path objek
+UI -> R : submitPaymentProof(...)
+R -> DB : buyer_submit_payment_proof(...)
+DB -> DB : Simpan proof submitted;\npayment proof_submitted; order waiting_confirmation
+DB -> DB : Tulis timeline dan notifikasi seller
+S -> SV : Buka antrean dan periksa bukti
+SV -> R : getPaymentProofs() / getPaymentProofSignedUrl()
+R -> DB : Baca bukti pesanan
+R -> ST : Buat signed URL
+R --> SV : Tampilkan foto dan informasi pembayaran
+S -> SV : Setujui atau tolak dengan alasan
+SV -> R : sellerVerifyPayment(orderId, approve, reason)
+R -> DB : seller_verify_payment(...)
+alt Disetujui
+  DB -> DB : Proof dan payment verified;\norder processing
+else Ditolak dengan alasan
+  DB -> DB : Proof dan payment rejected;\norder waiting_payment
+end
+DB -> DB : Tulis timeline dan notifikasi pembeli
+DB --> R : Hasil aksi
+R --> SV : Muat ulang antrean verifikasi
+@enduml

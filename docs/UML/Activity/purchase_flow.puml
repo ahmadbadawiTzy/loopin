@@ -1,0 +1,58 @@
+@startuml
+!include ../style.iuml
+title Loopin · Aktivitas pembelian produk
+caption Pembeli dapat membayar setiap pesanan dalam grup. Status dan batas tindakan ditentukan oleh pesanan terkait.
+|Customer|
+start
+:Jelajahi katalog dan buka detail produk;
+if (Sudah masuk?) then (ya)
+else (belum)
+  :Masuk untuk mengakses transaksi;
+endif
+if (Beli langsung?) then (ya)
+  :Buka checkout dari detail;
+else (keranjang)
+  :Tambahkan produk dan pilih item;
+endif
+:Isi penerima, telepon, alamat dan kurir;
+|PostgreSQL|
+:Validasi akun, produk, stok,\ndan transaksi aktif;
+if (Checkout berhasil?) then (ya)
+  :Buat order per produk, payment,\ndan snapshot; stok menjadi 0;
+else (gagal)
+  |Customer|
+  :Terima pesan gagal checkout;
+  stop
+endif
+|Customer|
+:Buka pembayaran untuk pesanan;
+if (Batalkan sebelum bukti aktif?) then (ya)
+  |PostgreSQL|
+  :Batalkan pesanan dan pulihkan stok\njika syarat RPC terpenuhi;
+  stop
+else (lanjut)
+  |Customer|
+  :Pilih metode, transfer, unggah bukti;
+endif
+|Seller|
+:Periksa bukti pembayaran;
+if (Pembayaran disetujui?) then (ya)
+  :Kirim barang dan simpan bukti pengiriman;
+else (ditolak)
+  |Customer|
+  :Baca alasan; dapat ajukan ulang\nselama syarat pembayaran terpenuhi;
+  stop
+endif
+|Customer|
+if (Konfirmasi penerimaan?) then (ya)
+  :Konfirmasi barang diterima;
+  |PostgreSQL|
+  :Pesanan completed;
+else (sengketa)
+  |Customer|
+  :Ajukan sengketa yang memenuhi syarat;
+  |PostgreSQL|
+  :Pesanan disputed untuk penanganan Admin;
+endif
+stop
+@enduml

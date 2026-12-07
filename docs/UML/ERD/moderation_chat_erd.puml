@@ -1,0 +1,77 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Percakapan, notifikasi, dan moderasi
+caption Crow’s foot · reference_id pada notifications dan target_id pada admin_logs merupakan referensi aplikasi tanpa FK.
+
+entity "conversations" as conversations {
+  PK  id : uuid
+  FK  product_id : uuid
+  FK  buyer_id : uuid
+  FK  seller_id : uuid
+  last_message_at : timestamptz
+  UQ (product_id, buyer_id, seller_id)
+}
+
+entity "messages" as messages {
+  PK  id : uuid
+  FK  conversation_id : uuid
+  FK  sender_id : uuid
+  body : text
+  is_read : bool
+  created_at : timestamptz
+}
+
+entity "notifications" as notifications {
+  PK  id : uuid
+  FK  user_id : uuid
+  type : text
+  reference_type : text ?
+  reference_id : text ?
+  is_read : bool
+}
+
+entity "reports" as reports {
+  PK  id : uuid
+  FK  reporter_id : uuid
+  target_type : text
+  FK  product_id : uuid ?
+  FK  reported_user_id : uuid ?
+  reason : text
+  status : text
+  FK  handled_by : uuid ?
+}
+
+entity "admin_logs" as admin_logs {
+  PK  id : uuid
+  FK  admin_id : uuid
+  action : text
+  target_type : text
+  target_id : text
+  details : jsonb ?
+}
+
+entity "auth.users" as auth_users <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.products" as products <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.profiles" as profiles <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+auth_users ||--o{ admin_logs : admin_id
+auth_users ||--o{ reports : reporter_id
+auth_users |o--o{ reports : handled_by / reported_user_id
+conversations ||--o{ messages : conversation_id
+products ||--o{ conversations : product_id
+products |o--o{ reports : product_id
+profiles ||--o{ conversations : buyer_id / seller_id
+profiles ||--o{ messages : sender_id
+profiles ||--o{ notifications : user_id
+@enduml

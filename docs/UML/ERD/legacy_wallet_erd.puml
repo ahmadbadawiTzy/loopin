@@ -1,0 +1,44 @@
+@startuml
+!include ../style.iuml
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+title Loopin · ERD — Tabel wallet dan payout historis
+caption Crow’s foot · Tabel ini masih ada di Supabase Dev. Alur pembayaran manual Flutter tidak menggunakannya.
+
+entity "seller_wallets" as seller_wallets {
+  PK/FK  seller_id : uuid
+  pending_balance : int4
+  available_balance : int4
+}
+
+entity "wallet_transactions" as wallet_transactions {
+  PK  id : uuid
+  FK  seller_id : uuid
+  FK  order_id : uuid ?
+  type : text
+  amount : int4
+}
+
+entity "payout_requests" as payout_requests {
+  PK  id : uuid
+  FK  seller_id : uuid
+  amount : int4
+  status : text
+  FK  processed_by : uuid ?
+}
+
+entity "public.orders" as orders <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+entity "public.profiles" as profiles <<referensi>> #F0F3F5 {
+  PK  id
+}
+
+orders |o--o{ wallet_transactions : order_id
+profiles ||--o{ payout_requests : seller_id
+profiles |o--o{ payout_requests : processed_by
+profiles ||--o| seller_wallets : seller_id
+profiles ||--o{ wallet_transactions : seller_id
+@enduml

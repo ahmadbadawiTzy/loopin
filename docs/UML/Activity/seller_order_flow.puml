@@ -1,0 +1,48 @@
+@startuml
+!include ../style.iuml
+title Loopin · Aktivitas penjualan dan pengelolaan pesanan
+caption Status moderasi mengatur visibilitas katalog. Status pesanan mengatur tindakan saat transaksi berlangsung.
+|Seller|
+start
+:Lengkapi kontak WhatsApp di Profil;
+:Unggah foto dan buat listing produk;
+|Loopin|
+:Simpan listing berstatus pending;
+|Admin|
+:Moderasi listing;
+if (Listing disetujui?) then (ya)
+  |Loopin|
+  :Listing tersedia masuk katalog publik;
+else (belum disetujui)
+  |Seller|
+  :Tinjau status atau alasan moderasi;
+  stop
+endif
+|Seller|
+:Kelola metode pembayaran aktif;
+:Buka Pesanan Masuk setelah ada checkout;
+if (Bukti diajukan pembeli?) then (ya)
+  :Periksa bukti;
+else (belum)
+  :Pesanan menunggu pembayaran;
+  stop
+endif
+if (Setujui bukti?) then (ya)
+  |Loopin|
+  :Ubah status ke processing;
+else (tolak)
+  |Seller|
+  :Simpan alasan penolakan;
+  |Loopin|
+  :Kembalikan pesanan ke waiting_payment;
+  stop
+endif
+|Seller|
+:Siapkan paket dan isi kurir serta resi;
+:Unggah foto barang, paket, dan label;
+|Loopin|
+:Validasi resi dan tiga objek bukti;
+:Catat shipment, timeline, dan notifikasi;
+:Pesanan shipped;
+stop
+@enduml

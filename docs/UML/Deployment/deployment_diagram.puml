@@ -1,0 +1,35 @@
+@startuml
+!include ../style.iuml
+title Loopin · Deployment aplikasi Android
+caption Topologi logis berdasarkan AndroidManifest, konfigurasi Flutter, repository, dan layanan Supabase yang digunakan.
+left to right direction
+node "Perangkat pengguna" <<device>> as phone {
+  node "Android" <<executionEnvironment>> {
+    artifact "Loopin APK\nid.loopin.app" as app
+    artifact "Preferensi lokal" as local
+    artifact "Intent filter\nid.loopin.app://auth-callback" as link
+    app -- local : SharedPreferences
+    link --> app : intent callback
+  }
+}
+node "Supabase terkelola" as managed {
+  node "Layanan aplikasi" <<executionEnvironment>> as runtime {
+    component "Auth" as a
+    component "Data API" as api
+    component "Realtime" as rt
+    component "Storage API" as st
+    component "Edge Function\ndelete-account" as e
+  }
+  database "PostgreSQL\npublic · auth · storage" as db
+  node "Object storage" as bucket
+  api --> db : query / RPC / RLS
+  db --> rt : publication
+  st --> bucket : baca / tulis objek
+}
+node "Google Sign-In" as g
+node "Klien email / browser" as m
+phone --> managed : HTTPS · Auth, Data API,\nStorage, dan Edge Function\nWSS · Supabase Realtime
+app --> g : Google Sign-In SDK
+m --> link : tautan reset membuka callback Android
+g -[hidden]down-> m
+@enduml

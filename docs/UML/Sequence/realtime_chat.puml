@@ -1,0 +1,36 @@
+@startuml
+!include ../style.iuml
+title Loopin · Chat realtime per produk
+caption Ruang chat difilter berdasarkan conversation_id. Daftar chat mengambil ulang ringkasan saat ada perubahan.
+hide footbox
+actor Customer as C
+participant "Detail produk / ChatRoomPage" as UI
+participant "ChatAndNotificationRepository" as R
+database "PostgreSQL" as DB
+participant "Supabase Realtime" as RT
+participant "Aplikasi pihak lain" as O
+
+C -> UI : Pilih chat dengan penjual
+UI -> R : getOrCreateConversation(productId, buyerId, sellerId)
+R -> DB : Cari conversation untuk kombinasi tersebut
+opt Belum ada
+  R -> DB : INSERT conversations
+end
+DB --> R : conversationId
+R --> UI : Buka /chat/:id
+UI -> R : watchMessages(conversationId)
+R -> DB : Ambil snapshot pesan terurut
+R -> RT : Langganan perubahan pesan untuk ruang
+DB --> R : Pesan awal
+C -> UI : Kirim pesan teks
+UI -> R : sendMessage(conversationId, senderId, body)
+R -> DB : INSERT messages dengan body yang sudah di-trim
+DB -> DB : Trigger memperbarui last_message_at\ndan menulis notifikasi penerima
+DB ->> RT : Perubahan messages dan conversations
+RT -->> UI : Stream pesan melalui repository/provider
+RT -->> O : Perbarui ruang atau muat ulang daftar chat
+opt Penerima membuka ruang
+  O -> R : markConversationRead()
+  R -> DB : Tandai pesan lawan bicara sudah dibaca
+end
+@enduml

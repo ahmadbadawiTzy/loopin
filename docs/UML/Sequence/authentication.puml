@@ -1,0 +1,61 @@
+@startuml
+!include ../style.iuml
+title Loopin · Autentikasi dan pemulihan sandi
+caption Sesi Supabase dan profil menentukan akses. Deep link pemulihan diproses sebelum redirect biasa.
+hide footbox
+actor "Pengguna" as U
+participant "Halaman Auth" as UI
+participant "SupabaseAuthRepository" as R
+participant "Google Sign-In" as G
+participant "Supabase Auth" as A
+database "profiles" as P
+participant "GoRouter" as RT
+
+alt Masuk dengan email
+  U -> UI : Kirim email dan kata sandi
+  UI -> R : signIn()
+  R -> A : signInWithPassword()
+  A --> R : Sesi atau galat
+else Masuk dengan Google
+  U -> UI : Pilih akun Google
+  UI -> R : signInWithGoogle()
+  R -> G : Autentikasi dan ambil token
+  G --> R : ID token / access token
+  R -> A : signInWithIdToken(google)
+  A --> R : Sesi atau galat
+else Daftar
+  U -> UI : Isi nama, email, dan kata sandi
+  UI -> R : register()
+  R -> A : signUp(full_name)
+  A --> R : Pengguna, sesi opsional, atau galat
+  opt Pendaftaran berhasil tanpa sesi
+    R --> UI : Tampilkan petunjuk konfirmasi email
+  end
+end
+opt Sesi berhasil didapat
+  R -> P : getUserProfile(uid), fallback upsert jika diperlukan
+  P --> R : UserProfile
+  alt Akun suspended saat masuk
+    R -> A : signOut()
+    R --> UI : Tolak login
+  else Sesi dan profil tersedia
+    R --> UI : Profil dan perubahan state sesi
+    UI -> RT : Evaluasi redirect
+    RT --> UI : Admin aktif → dashboard; user → beranda
+  end
+end
+group Pemulihan sandi
+  U -> UI : Minta reset melalui email
+  UI -> R : sendPasswordReset(email)
+  R -> A : resetPasswordForEmail(redirectTo)
+  A --> U : Email tautan pemulihan
+  U -> A : Buka tautan
+  A --> R : Sesi dan event passwordRecovery
+  R --> RT : UID sesi pemulihan
+  RT --> UI : /reset-password
+  U -> UI : Simpan kata sandi baru
+  UI -> R : updateRecoveredPassword()
+  R -> A : updateUser(password)
+  R -> A : Akhiri sesi pemulihan secara lokal
+end
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+!include ../style.iuml
+title Loopin · Model interaksi dan moderasi
+caption Model Dart menyimpan ID dan metadata. AppNotification memakai pasangan referenceType dan referenceId untuk navigasi.
+hide circle
+skinparam classAttributeIconSize 0
+class ChatAndNotificationRepository {
+  +getOrCreateConversation(...) : Future<String>
+  +watchConversations(userId) : Stream<List<ChatConversation>>
+  +watchMessages(conversationId) : Stream<List<ChatMessage>>
+  +sendMessage(...) : Future<void>
+  +watchNotifications(userId) : Stream<List<AppNotification>>
+  +markNotificationRead(id) : Future<void>
+}
+class ChatConversation {
+  +id : String
+  +productId : String
+  +buyerId : String
+  +sellerId : String
+  +lastMessageAt : DateTime
+  +unreadCount : int
+}
+class ChatMessage {
+  +id : String
+  +conversationId : String
+  +senderId : String
+  +body : String
+  +isRead : bool
+  +createdAt : DateTime
+}
+class AppNotification {
+  +id : String
+  +type : String
+  +title : String
+  +referenceType : String?
+  +referenceId : String?
+  +isRead : bool
+}
+interface AdminRepository {
+  +getAllReports(...) : Future<List<Report>>
+  +getAllDisputes() : Future<List<AdminDispute>>
+  +resolveReport(...) : Future<void>
+  +resolveDispute(...) : Future<void>
+}
+class Report {
+  +id : String
+  +reporterId : String
+  +targetType : String
+  +productId : String?
+  +reportedUserId : String?
+  +status : String
+  +toMap() : Map
+}
+class AdminDispute {
+  +id : String
+  +orderId : String
+  +status : String
+  +evidencePaths : List<String>
+  +manualRefundStatus : String
+  +isOpen : bool {readOnly}
+}
+ChatAndNotificationRepository ..> ChatConversation
+ChatAndNotificationRepository ..> ChatMessage
+ChatAndNotificationRepository ..> AppNotification
+ChatMessage ..> ChatConversation : conversationId
+AdminRepository ..> Report
+AdminRepository ..> AdminDispute
+@enduml

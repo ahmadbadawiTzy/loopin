@@ -1,0 +1,33 @@
+@startuml
+!include ../style.iuml
+title Loopin · Notifikasi dalam aplikasi
+caption Daftar menampilkan hingga 50 notifikasi terakhir. Badge menghitung entri belum dibaca dari stream tersebut.
+hide footbox
+participant "Chat / RPC transaksi" as E
+database "PostgreSQL\npublic.notifications" as DB
+participant "Supabase Realtime" as RT
+participant "ChatAndNotificationRepository" as R
+participant "Provider / NotificationsPage" as UI
+actor "Penerima" as U
+
+UI -> R : watchNotifications(userId)
+R -> DB : SELECT notifikasi milik pengguna
+R -> RT : Langganan perubahan dengan filter user_id
+DB --> R : Snapshot awal, terbaru dahulu
+R --> UI : Daftar awal dan jumlah belum dibaca
+alt Pesan baru, pesanan baru, atau pesanan dibatalkan
+  E -> DB : Ubah messages atau orders
+  DB -> DB : Trigger membuat notifikasi penerima
+else Peristiwa transaksi yang menulis notifikasi
+  E -> DB : RPC menyisipkan notifikasi\n(bukti, pengiriman, penerimaan, sengketa, atau refund)
+end
+DB ->> RT : Perubahan baris setelah commit
+RT -->> R : Pembaruan stream
+R --> UI : Perbarui daftar dan badge
+U -> UI : Ketuk notifikasi atau tandai semua
+UI -> R : markNotificationRead() / markAllNotificationsRead()
+R -> DB : UPDATE is_read
+opt Ketuk notifikasi berjenis order atau conversation
+  UI --> U : Buka /orders/:id atau /chat/:id
+end
+@enduml

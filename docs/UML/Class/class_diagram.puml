@@ -1,0 +1,92 @@
+@startuml
+!include ../style.iuml
+title Loopin · Model dan repository transaksi
+caption Atribut dipilih dari Dart. Garis putus-putus menunjukkan pemakaian tipe atau referensi ID. Lihat ERD untuk kardinalitas database.
+hide circle
+skinparam classAttributeIconSize 0
+
+class UserProfile {
+  +uid : String
+  +fullName : String
+  +role : String
+  +accountStatus : String
+  +isAdmin : bool {readOnly}
+  +isActive : bool {readOnly}
+  {static} +fromMap(id, data) : UserProfile
+}
+class Category {
+  +id : String
+  +name : String
+  +slug : String
+  +isActive : bool
+  +toMap() : Map
+}
+class Product {
+  +id : String
+  +sellerId : String
+  +categoryId : String
+  +title : String
+  +price : int
+  +stockQuantity : int
+  +status : String
+  +moderationStatus : String
+  +isPublic : bool {readOnly}
+  {static} +fromMap(id, data) : Product
+}
+class ProductImage {
+  +storagePath : String
+  +downloadUrl : String
+  +sortOrder : int
+  +toMap() : Map
+}
+class Order {
+  +id : String
+  +orderNumber : String
+  +productId : String
+  +buyerId : String
+  +sellerId : String
+  +totalAmount : int
+  +status : String
+  +paymentMethodId : String?
+  +paymentExpiresAt : DateTime?
+  +isProcessing : bool {readOnly}
+  {static} +fromMap(id, data) : Order
+}
+class SellerPaymentMethod {
+  +id : String
+  +sellerId : String
+  +methodType : String
+  +methodName : String
+  +qrisImagePath : String?
+  +isActive : bool
+  +isQris : bool {readOnly}
+}
+class PaymentProof {
+  +id : String
+  +paymentId : String
+  +orderId : String
+  +proofImagePath : String
+  +paidAmount : int
+  +status : String
+  +isVerified : bool {readOnly}
+  {static} +fromMap(map) : PaymentProof
+}
+interface OrderRepository {
+  +checkoutItems(...) : Future<CheckoutResult>
+  +getOrderDetail(orderId) : Future<Order?>
+  +getPaymentByOrderId(orderId) : Future<Map?>
+  +getPaymentProofs(orderId) : Future<List<PaymentProof>>
+  +sellerVerifyPayment(...) : Future<void>
+  +sellerSubmitShipment(...) : Future<void>
+}
+class SupabaseOrderRepository
+Product "1" -- "0..*" ProductImage : images
+Product ..> Category : categoryId
+Product ..> UserProfile : sellerId
+Order ..> Product : productId
+Order ..> SellerPaymentMethod : paymentMethodId
+PaymentProof ..> Order : orderId
+OrderRepository ..> Order : hasil baca
+OrderRepository ..> PaymentProof : hasil baca
+SupabaseOrderRepository ..|> OrderRepository
+@enduml
